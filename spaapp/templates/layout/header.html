@@ -1,0 +1,53 @@
+<nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">SPA SERENITY</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                {% for c in categories %}
+                <li class="nav-item"><a class="nav-link" href="/?category_id={{ c.id }}">{{ c.name }}</a></li>
+                {% endfor %}
+                <li class="nav-item">
+                    <a class="nav-link text-warning" href="/booking">
+                        Đặt lịch <span class="badge bg-danger booking-counter">{{ cart_info.total_quantity }}</span>
+                    </a>
+                </li>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.user_role == UserRoleEnum.CUSTOMER %}
+                    <li class="nav-item">
+                        <a class="nav-link text-info" href="/my-bookings">
+                            Lịch hẹn của tôi
+                            {% if unread_notif_count > 0 %}<span class="badge bg-success">{{ unread_notif_count }}</span>{% endif %}
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if current_user.user_role in (UserRoleEnum.RECEPTIONIST, UserRoleEnum.ADMIN) %}
+                    <li class="nav-item"><a class="nav-link text-info" href="/receptionist">Quầy lễ tân</a></li>
+                    {% endif %}
+                    {% if current_user.user_role in (UserRoleEnum.TECHNICIAN, UserRoleEnum.ADMIN) %}
+                    <li class="nav-item"><a class="nav-link text-info" href="/technician">Lịch KTV</a></li>
+                    {% endif %}
+                    {% if current_user.user_role == UserRoleEnum.ADMIN %}
+                    <li class="nav-item"><a class="nav-link text-warning" href="/admin">Quản trị</a></li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <span class="nav-link text-light">
+                            <img src="{{ current_user.avatar }}" width="24" class="rounded-circle me-1">{{ current_user.name }}
+                        </span>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/logout">Đăng xuất</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="/login">Đăng nhập</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/register">Đăng ký</a></li>
+                {% endif %}
+            </ul>
+            <form class="d-flex" method="get" action="/">
+                <input class="form-control me-2" type="text" name="kw" value="{{ request.args.get('kw', '') }}" placeholder="Tìm dịch vụ...">
+                <button class="btn btn-primary" type="submit">Tìm</button>
+            </form>
+        </div>
+    </div>
+</nav>
